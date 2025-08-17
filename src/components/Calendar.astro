@@ -1,0 +1,37 @@
+---
+---
+
+<div id="calendar-sidebar" class="calendar-sidebar">
+    <div class="calendar-header">
+        <button id="prev-month" class="nav-button">&lt;</button>
+        <h2 id="current-month"></h2>
+        <button id="next-month" class="nav-button">&gt;</button>
+    </div>
+
+    <div class="calendar-grid" id="calendar-grid">
+        <div class="day-header">Sun</div>
+        <div class="day-header">Mon</div>
+        <div class="day-header">Tue</div>
+        <div class="day-header">Wed</div>
+        <div class="day-header">Thu</div>
+        <div class="day-header">Fri</div>
+        <div class="day-header">Sat</div>
+    </div>
+
+    <div class="entries-section">
+        <h3 id="selected-date-title">Today's Entries</h3>
+        <div id="entries-list"></div>
+        <button id="new-entry-btn" class="new-entry-btn">+ New Entry</button>
+    </div>
+</div>
+
+
+<script>
+    import { Calendar } from '../lib/Calendar.ts';
+
+    // Initialize calendar when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+        window.calendar = new Calendar();
+        window.calendar.init();
+    });
+</script>

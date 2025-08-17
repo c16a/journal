@@ -1,5 +1,7 @@
 ---
-
+import Calendar from '../components/Calendar.astro';
+import JournalEditor from '../components/JournalEditor.astro';
+import '../styles/calendar.css';
 ---
 
 <html lang="en">
@@ -8,9 +10,33 @@
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>Journal</title>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<div class="app-container">
+			<Calendar />
+			<JournalEditor />
+		</div>
 	</body>
 </html>
+
+<style>
+	* {
+		margin: 0;
+		padding: 0;
+		box-sizing: border-box;
+	}
+
+	body {
+		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+		background-color: #ffffff;
+		color: #212529;
+		overflow: hidden;
+	}
+
+	.app-container {
+		display: flex;
+		height: 100vh;
+		width: 100vw;
+	}
+</style>
