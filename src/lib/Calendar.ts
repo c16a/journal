@@ -11,6 +11,7 @@ import {
   isAfter
 } from 'date-fns';
 import { JournalStorage } from './storage.ts';
+import { i18n } from './i18n.ts';
 
 export class Calendar {
   public currentDate: Date;
@@ -25,6 +26,12 @@ export class Calendar {
     this.render();
     this.attachEventListeners();
     this.loadEntriesForDate(this.selectedDate);
+    
+    // Listen for language changes
+    i18n.onChange(() => {
+      this.render();
+      this.loadEntriesForDate(this.selectedDate);
+    });
   }
 
   attachEventListeners() {
@@ -50,13 +57,34 @@ export class Calendar {
 
   render() {
     this.renderHeader();
+    this.renderDayHeaders();
     this.renderCalendar();
+    this.updateUIText();
+  }
+
+  renderDayHeaders() {
+    const dayNames = i18n.t().calendar.dayNames;
+    dayNames.forEach((dayName, index) => {
+      const dayHeader = document.getElementById(`day-${index}`);
+      if (dayHeader) {
+        dayHeader.textContent = dayName;
+      }
+    });
+  }
+
+  updateUIText() {
+    const newEntryBtn = document.getElementById('new-entry-btn');
+    if (newEntryBtn) {
+      newEntryBtn.textContent = i18n.t().calendar.newEntry;
+    }
   }
 
   renderHeader() {
     const headerElement = document.getElementById('current-month');
     if (headerElement) {
-      headerElement.textContent = format(this.currentDate, 'MMMM yyyy');
+      headerElement.textContent = format(this.currentDate, i18n.t().dateFormat.monthYear, {
+        locale: i18n.getDateLocale()
+      });
     }
   }
 
@@ -126,27 +154,46 @@ export class Calendar {
     // Parse date string as local date to avoid timezone issues
     const [year, month, day] = date.split('-').map(Number);
     const dateObj = new Date(year, month - 1, day);
-    const formattedDate = format(dateObj, 'MMMM d, yyyy');
+    const formattedDate = format(dateObj, i18n.t().dateFormat.fullDate, {
+      locale: i18n.getDateLocale()
+    });
     dateTitle.textContent = `${formattedDate} (${entries.length})`;
 
     entriesList.innerHTML = '';
     
-    entries.forEach(entry => {
-      const entryElement = document.createElement('div');
-      entryElement.className = 'entry-item';
-      entryElement.dataset.entryId = entry.id;
-      
-      entryElement.innerHTML = `
-        <div class="entry-time">${format(new Date(entry.timestamp), 'h:mm a')}</div>
-        <div class="entry-title">${entry.title || 'Untitled Entry'}</div>
+    if (entries.length === 0) {
+      // Show empty state message
+      const emptyMessage = document.createElement('div');
+      emptyMessage.className = 'empty-message';
+      emptyMessage.style.cssText = `
+        display: block;
+        text-align: center;
+        color: #6c757d;
+        font-style: italic;
+        padding: 20px 0;
       `;
+      emptyMessage.textContent = i18n.t().calendar.noEntries;
+      entriesList.appendChild(emptyMessage);
+    } else {
+      entries.forEach(entry => {
+        const entryElement = document.createElement('div');
+        entryElement.className = 'entry-item';
+        entryElement.dataset.entryId = entry.id;
+        
+        entryElement.innerHTML = `
+          <div class="entry-time">${format(new Date(entry.timestamp), i18n.t().dateFormat.time, {
+            locale: i18n.getDateLocale()
+          })}</div>
+          <div class="entry-title">${entry.title || i18n.t().editor.untitledEntry}</div>
+        `;
 
-      entryElement.addEventListener('click', () => {
-        this.selectEntry(entry.id);
+        entryElement.addEventListener('click', () => {
+          this.selectEntry(entry.id);
+        });
+
+        entriesList.appendChild(entryElement);
       });
-
-      entriesList.appendChild(entryElement);
-    });
+    }
   }
 
   selectEntry(entryId: string) {

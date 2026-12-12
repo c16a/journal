@@ -1,6 +1,7 @@
 ---
 import Calendar from '../components/Calendar.astro';
 import JournalEditor from '../components/JournalEditor.astro';
+import LanguageSelector from '../components/LanguageSelector.astro';
 import '../styles/calendar.css';
 ---
 
@@ -13,6 +14,9 @@ import '../styles/calendar.css';
 		<title>Journal</title>
 	</head>
 	<body>
+		<div class="language-selector-container">
+			<LanguageSelector />
+		</div>
 		<div class="app-container">
 			<Calendar />
 			<JournalEditor />
@@ -32,6 +36,13 @@ import '../styles/calendar.css';
 		background-color: #ffffff;
 		color: #212529;
 		overflow: hidden;
+	}
+
+	.language-selector-container {
+		position: absolute;
+		top: 20px;
+		right: 20px;
+		z-index: 1001;
 	}
 
 	.app-container {

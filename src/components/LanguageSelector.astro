@@ -1,0 +1,214 @@
+---
+---
+
+<div id="language-selector" class="language-selector">
+  <button id="language-toggle" class="language-toggle">
+    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+      <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+    </svg>
+    <span id="current-language">English</span>
+    <svg class="chevron" viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
+      <path d="M7 10l5 5 5-5z"/>
+    </svg>
+  </button>
+  
+  <div id="language-dropdown" class="language-dropdown">
+    <button class="language-option" data-locale="en">English</button>
+    <button class="language-option" data-locale="es">Español</button>
+    <button class="language-option" data-locale="fr">Français</button>
+    <button class="language-option" data-locale="de">Deutsch</button>
+    <button class="language-option" data-locale="ja">日本語</button>
+    <button class="language-option" data-locale="zh">中文</button>
+  </div>
+</div>
+
+<style>
+  .language-selector {
+    position: relative;
+    display: inline-block;
+  }
+
+  .language-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #495057;
+    min-width: 140px;
+    justify-content: space-between;
+  }
+
+  .language-toggle:hover {
+    border-color: #adb5bd;
+    background-color: #f8f9fa;
+  }
+
+  .language-toggle.open {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+  }
+
+  .chevron {
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .language-toggle.open .chevron {
+    transform: rotate(180deg);
+  }
+
+  .language-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    display: none;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+
+  .language-dropdown.open {
+    display: block;
+  }
+
+  .language-option {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    color: #495057;
+  }
+
+  .language-option:hover {
+    background-color: #f8f9fa;
+  }
+
+  .language-option.selected {
+    background-color: #0d6efd;
+    color: white;
+  }
+
+  .language-option:not(:last-child) {
+    border-bottom: 1px solid #f1f3f4;
+  }
+</style>
+
+<script>
+  import { i18n, languageNames, type SupportedLocale } from '../lib/i18n.ts';
+
+  class LanguageSelector {
+    constructor() {
+      this.init();
+    }
+
+    init() {
+      this.updateCurrentLanguage();
+      this.attachEventListeners();
+      this.updateSelectedOption();
+    }
+
+    attachEventListeners() {
+      const toggle = document.getElementById('language-toggle');
+      const dropdown = document.getElementById('language-dropdown');
+      const options = document.querySelectorAll('.language-option');
+
+      toggle?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleDropdown();
+      });
+
+      options.forEach(option => {
+        option.addEventListener('click', () => {
+          const locale = (option as HTMLElement).dataset.locale as SupportedLocale;
+          this.selectLanguage(locale);
+        });
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', () => {
+        this.closeDropdown();
+      });
+
+      // Close dropdown with escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.closeDropdown();
+        }
+      });
+    }
+
+    toggleDropdown() {
+      const toggle = document.getElementById('language-toggle');
+      const dropdown = document.getElementById('language-dropdown');
+      
+      if (dropdown?.classList.contains('open')) {
+        this.closeDropdown();
+      } else {
+        this.openDropdown();
+      }
+    }
+
+    openDropdown() {
+      const toggle = document.getElementById('language-toggle');
+      const dropdown = document.getElementById('language-dropdown');
+      
+      toggle?.classList.add('open');
+      dropdown?.classList.add('open');
+    }
+
+    closeDropdown() {
+      const toggle = document.getElementById('language-toggle');
+      const dropdown = document.getElementById('language-dropdown');
+      
+      toggle?.classList.remove('open');
+      dropdown?.classList.remove('open');
+    }
+
+    selectLanguage(locale: SupportedLocale) {
+      i18n.setLocale(locale);
+      this.updateCurrentLanguage();
+      this.updateSelectedOption();
+      this.closeDropdown();
+    }
+
+    updateCurrentLanguage() {
+      const currentLangElement = document.getElementById('current-language');
+      if (currentLangElement) {
+        currentLangElement.textContent = languageNames[i18n.getLocale()];
+      }
+    }
+
+    updateSelectedOption() {
+      const options = document.querySelectorAll('.language-option');
+      options.forEach(option => {
+        const locale = (option as HTMLElement).dataset.locale;
+        if (locale === i18n.getLocale()) {
+          option.classList.add('selected');
+        } else {
+          option.classList.remove('selected');
+        }
+      });
+    }
+  }
+
+  // Initialize language selector when DOM is ready
+  document.addEventListener('DOMContentLoaded', () => {
+    new LanguageSelector();
+  });
+</script>

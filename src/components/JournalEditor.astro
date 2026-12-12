@@ -130,6 +130,7 @@
     import Code from '@editorjs/code';
     import {format} from 'date-fns';
     import {JournalStorage} from '../lib/storage.ts';
+    import {i18n} from '../lib/i18n.ts';
 
     class JournalEditor {
         constructor() {
@@ -144,16 +145,25 @@
             this.initEditor();
             this.attachEventListeners();
             this.createTodaysEntry();
+            this.updateUIText();
+            
+            // Listen for language changes
+            i18n.onChange(() => {
+                this.updateUIText();
+                this.reinitializeEditor();
+            });
         }
 
         initEditor() {
+            const translations = i18n.t().editor;
+            
             this.editor = new EditorJS({
                 holder: 'editor',
                 tools: {
                     header: {
                         class: Header,
                         config: {
-                            placeholder: 'Enter a header',
+                            placeholder: translations.headerPlaceholder,
                             levels: [2, 3, 4],
                             defaultLevel: 2
                         }
@@ -169,8 +179,8 @@
                         class: Quote,
                         inlineToolbar: true,
                         config: {
-                            quotePlaceholder: 'Enter a quote',
-                            captionPlaceholder: 'Quote\'s author',
+                            quotePlaceholder: translations.quotePlaceholder,
+                            captionPlaceholder: translations.quoteAuthorPlaceholder,
                         }
                     },
                     code: Code,
@@ -179,7 +189,7 @@
                         inlineToolbar: true,
                     }
                 },
-                placeholder: 'What\'s on your mind today?',
+                placeholder: translations.contentPlaceholder,
                 onChange: () => {
                     this.scheduleAutoSave();
                 }
@@ -243,7 +253,7 @@
                 if (this.currentEntry) {
                     // Update existing entry
                     JournalStorage.updateEntry(this.currentEntry.id, {
-                        title: title || 'Untitled Entry',
+                        title: title || i18n.t().editor.untitledEntry,
                         content
                     });
                 } else {
@@ -254,7 +264,7 @@
                     this.currentEntry = JournalStorage.saveEntry({
                         date: entryDate,
                         timestamp: now,
-                        title: title || 'Untitled Entry',
+                        title: title || i18n.t().editor.untitledEntry,
                         content
                     });
 
@@ -277,24 +287,55 @@
 
         updateSaveStatus(status) {
             const statusElement = document.getElementById('save-status');
+            const translations = i18n.t().editor;
             statusElement.className = `save-status ${status}`;
 
             switch (status) {
                 case 'saving':
-                    statusElement.textContent = 'Saving...';
+                    statusElement.textContent = translations.saving;
                     break;
                 case 'saved':
-                    statusElement.textContent = 'Saved';
+                    statusElement.textContent = translations.saved;
                     setTimeout(() => {
-                        statusElement.textContent = 'Ready';
+                        statusElement.textContent = translations.ready;
                         statusElement.className = 'save-status';
                     }, 2000);
                     break;
                 case 'error':
-                    statusElement.textContent = 'Save failed';
+                    statusElement.textContent = translations.saveFailed;
                     break;
                 default:
-                    statusElement.textContent = 'Ready';
+                    statusElement.textContent = translations.ready;
+            }
+        }
+
+        updateUIText() {
+            const titleInput = document.getElementById('entry-title');
+            const deleteBtn = document.getElementById('delete-entry');
+            const translations = i18n.t().editor;
+
+            if (titleInput) {
+                titleInput.placeholder = translations.titlePlaceholder;
+            }
+            if (deleteBtn) {
+                deleteBtn.textContent = translations.delete;
+            }
+            
+            // Update current save status
+            const statusElement = document.getElementById('save-status');
+            if (statusElement && statusElement.className === 'save-status') {
+                statusElement.textContent = translations.ready;
+            }
+        }
+
+        async reinitializeEditor() {
+            if (this.editor) {
+                const currentData = await this.editor.save();
+                this.editor.destroy();
+                this.initEditor();
+                if (currentData.blocks.length > 0) {
+                    await this.editor.render(currentData);
+                }
             }
         }
 
@@ -374,7 +415,7 @@
         async deleteCurrentEntry() {
             if (!this.currentEntry) return;
 
-            if (confirm('Are you sure you want to delete this entry?')) {
+            if (confirm(i18n.t().editor.deleteConfirm)) {
                 JournalStorage.deleteEntry(this.currentEntry.id);
 
                 // Clear the editor

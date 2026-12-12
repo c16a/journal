@@ -158,11 +158,4 @@
   background-color: #0b5ed7;
 }
 
-#entries-list:empty::after {
-  content: 'No entries for this date';
-  display: block;
-  text-align: center;
-  color: #6c757d;
-  font-style: italic;
-  padding: 20px 0;
-}
+/* Remove the CSS-based empty message, we'll handle it with JS for i18n */
